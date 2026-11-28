@@ -25,10 +25,28 @@ Deno.serve(async (req: Request) => {
         .select("id,status").eq("customer_token", token).maybeSingle();
       if (lookupError || !order) return json({ error: "Order not found." }, 404);
       if (order.status !== "awaiting_payment") return json({ error: "This order has already been submitted or processed." }, 409);
-      const { error } = await adminClient.from("premium_wish_orders")
-        .update({ utr: utr.trim(), status: "pending_review" }).eq("id", order.id).eq("status", "awaiting_payment");
+      const { data: updated, error } = await adminClient.from("premium_wish_orders")
+        .update({ utr: utr.trim(), status: "pending_review", payment_submitted_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+        .eq("id", order.id).eq("status", "awaiting_payment").select("id").maybeSingle();
       if (error) throw error;
+      if (!updated) return json({ error: "This order has already been submitted or processed. Refresh its tracking page for the latest status." }, 409);
       return json({ ok: true });
+    }
+
+    if (action === "status") {
+      if (typeof token !== "string" || token.length < 20 || token.length > 100)
+        return json({ error: "Invalid tracking link." }, 400);
+      const { data: order, error } = await adminClient.from("premium_wish_orders")
+        .select("order_code,status,created_at,payment_submitted_at,access_token")
+        .eq("customer_token", token).maybeSingle();
+      if (error || !order) return json({ error: "Order not found. Check that you are using the complete tracking link." }, 404);
+      return json({ order: {
+        order_code: order.order_code,
+        status: order.status,
+        created_at: order.created_at,
+        payment_submitted_at: order.payment_submitted_at,
+        access_token: order.status === "approved" ? order.access_token : null
+      } });
     }
 
     if (action === "fetch") {
