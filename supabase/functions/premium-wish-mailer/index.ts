@@ -1,0 +1,82 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
+  status, headers: { ...cors, "Content-Type": "application/json" },
+});
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
+  try {
+    const { action, order_id, token, utr } = await req.json();
+    const url = Deno.env.get("SUPABASE_URL")!;
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const adminClient = createClient(url, serviceKey, { auth: { persistSession: false } });
+
+    if (action === "submit-reference") {
+      if (typeof token !== "string" || typeof utr !== "string" || utr.trim().length < 6 || utr.trim().length > 80)
+        return json({ error: "A valid order token and UTR are required." }, 400);
+      const { data: order, error: lookupError } = await adminClient.from("premium_wish_orders")
+        .select("id,status").eq("customer_token", token).maybeSingle();
+      if (lookupError || !order) return json({ error: "Order not found." }, 404);
+      if (order.status !== "awaiting_payment") return json({ error: "This order has already been submitted or processed." }, 409);
+      const { error } = await adminClient.from("premium_wish_orders")
+        .update({ utr: utr.trim(), status: "pending_review" }).eq("id", order.id).eq("status", "awaiting_payment");
+      if (error) throw error;
+      return json({ ok: true });
+    }
+
+    if (action === "fetch") {
+      if (typeof token !== "string") return json({ error: "Invalid wish link." }, 400);
+      const { data: order, error } = await adminClient.from("premium_wish_orders")
+        .select("recipient_name,sender_name,wish_message,image_path,status")
+        .eq("access_token", token).eq("status", "approved").maybeSingle();
+      if (error || !order) return json({ error: "This wish link is invalid or not approved." }, 404);
+      let image_url: string | null = null;
+      if (order.image_path) {
+        const { data, error: imageError } = await adminClient.storage.from("premium-wish-uploads")
+          .createSignedUrl(order.image_path, 60 * 60 * 24 * 7);
+        if (imageError) throw imageError;
+        image_url = data.signedUrl;
+      }
+      return json({ wish: { recipient_name: order.recipient_name, sender_name: order.sender_name, wish_message: order.wish_message, image_url } });
+    }
+
+    if (action === "approved") {
+      const bearer = req.headers.get("Authorization") || "";
+      const accessToken = bearer.replace(/^Bearer\s+/i, "");
+      const publicClient = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, { auth: { persistSession: false } });
+      const { data: authData, error: authError } = await publicClient.auth.getUser(accessToken);
+      if (authError || authData.user?.app_metadata?.role !== "admin") return json({ error: "Administrator access required." }, 403);
+      if (typeof order_id !== "string") return json({ error: "Order ID required." }, 400);
+      const { data: order, error } = await adminClient.from("premium_wish_orders").select("*")
+        .eq("id", order_id).eq("status", "approved").maybeSingle();
+      if (error || !order) return json({ error: "Approved order not found." }, 404);
+      const apiKey = Deno.env.get("RESEND_API_KEY");
+      const from = Deno.env.get("PREMIUM_WISH_FROM");
+      const site = Deno.env.get("PREMIUM_WISH_SITE_URL") || "https://heycutu-app.vercel.app";
+      if (!apiKey || !from) return json({ error: "Email is not configured. Add RESEND_API_KEY and PREMIUM_WISH_FROM secrets." }, 503);
+      const wishUrl = site.replace(/\/$/, "") + "/premium-wish/?token=" + encodeURIComponent(order.access_token);
+      const safeName = String(order.customer_name).replace(/[<>]/g, "");
+      const emailHtml = `<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;color:#38283a"><h1>Your HeyCutu wish is ready 💗</h1><p>Hi ${safeName},</p><p>Your payment has been manually approved. Your personalised wish page is ready.</p><p><a href="${wishUrl}" style="display:inline-block;background:#e85c91;color:white;padding:14px 22px;border-radius:24px;text-decoration:none">Open your premium wish</a></p><p>If the button does not work, copy this link:</p><p>${wishUrl}</p><p>With love,<br/>Team HeyCutu</p></div>`;
+      const response = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + apiKey, "Content-Type": "application/json" },
+        body: JSON.stringify({ from, to: [order.customer_email], subject: "Your HeyCutu premium wish is ready 💗", html: emailHtml }),
+      });
+      const result = await response.json();
+      if (!response.ok) return json({ error: result.message || "Email provider rejected the message." }, 502);
+      await adminClient.from("premium_wish_orders").update({ email_sent_at: new Date().toISOString() }).eq("id", order.id);
+      return json({ ok: true, email_id: result.id });
+    }
+    return json({ error: "Unsupported action." }, 400);
+  } catch (error) {
+    console.error("premium-wish-mailer:", error);
+    return json({ error: error instanceof Error ? error.message : "Unexpected server error." }, 500);
+  }
+});
