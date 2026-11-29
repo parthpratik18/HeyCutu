@@ -54,11 +54,15 @@ export default function PageMusic() {
   }, [])
 
   const start = useCallback(async () => {
-    if (audio.current) return
     const AudioCtx = window.AudioContext || window.webkitAudioContext
     if (!AudioCtx) return
-    const ctx = new AudioCtx()
-    audio.current = ctx
+    // Reuse a suspended context after autoplay is blocked; do not strand the player.
+    let ctx = audio.current
+    if (!ctx || ctx.state === 'closed') {
+      ctx = new AudioCtx()
+      audio.current = ctx
+    }
+    if (ctx.state === 'running') return
     try {
       await ctx.resume()
       if (ctx.state !== 'running') {
