@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Disallow: /premium-wishes/checkout/
+Disallow: /premium-order/
+Disallow: /premium-admin/
+Disallow: /premium-wish/
+Disallow: /admin/
+Disallow: /gift-admin/
+Disallow: /festival-admin/
+Disallow: /reset-password/
+
+Sitemap: https://heycutu-app.vercel.app/sitemap.xml
