@@ -134,3 +134,33 @@
 .guide-article .guide-callout{padding:20px 24px;border-left:3px solid #e95d91;background:#fff0f5;border-radius:0 16px 16px 0;margin:26px 0;color:#68445c;line-height:1.8}
 .guide-related{margin-top:44px;padding-top:25px;border-top:1px solid var(--line)}
 @media(max-width:700px){.guide-grid{grid-template-columns:1fr}.guide-card{padding:22px}.guide-article p,.guide-article li{font-size:14px}}
+
+
+/* Playful game UX refresh: clearer turn states, guided questions and mobile controls */
+.room-heading span.your-turn{background:#e7f8ed;color:#207746;padding:8px 11px;border-radius:999px}
+.room-heading span.their-turn{background:#f2eafb;color:#76509b;padding:8px 11px;border-radius:999px}
+.room-heading span.waiting-turn{background:#fff2d9;color:#95651b;padding:8px 11px;border-radius:999px}
+.love-match-progress{padding:15px 16px;background:linear-gradient(120deg,#fff0f6,#f4edfc);border-radius:15px;margin:18px 0}
+.love-match-progress>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#754765;font-size:12px}
+.love-match-progress>div:first-child span{color:#a16b89;font-size:10px;font-weight:700}
+.love-progress-track{height:7px;background:#fff;border-radius:99px;overflow:hidden;margin-top:11px}
+.love-progress-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#e95d91,#aa82d0);transition:width .3s ease}
+.game-instruction{font-size:12px;line-height:1.7;color:#8a6b80}
+.love-question{padding:20px 0}
+.love-question>small{font-size:9px;letter-spacing:2px;font-weight:900;color:#b14d7d}
+.love-question h3{font:500 22px/1.35 'Playfair Display',serif;color:#492b45;margin:10px 0 16px}
+.love-question .answer{display:flex;align-items:center;gap:11px;min-height:54px;padding:12px 14px;border-radius:13px;font-size:12px;transition:transform .16s,border-color .16s,background .16s}
+.love-question .answer:hover{transform:translateX(3px);border-color:#d94f8a}
+.answer-letter{flex:0 0 27px;width:27px;height:27px;border-radius:9px;display:grid;place-items:center;background:#f8eaf1;color:#a34b78;font-size:10px;font-weight:900}
+.answer.chosen .answer-letter{background:#d94f8a;color:white}
+.answer-check{margin-left:auto;color:#b52f70;font-weight:900;font-size:16px}
+.question-nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+.question-nav .btn{min-width:125px}
+.game-result-note{font-size:11px!important;color:#986c87!important}
+.truth-wheel{background:radial-gradient(circle at 50% 38%,#fff 0,#fff3f8 48%,#eee8fa 100%);box-shadow:inset 0 0 0 1px #fff}
+.wheel-disc{width:min(220px,70vw);height:min(220px,70vw);background:conic-gradient(from -90deg,#f6c7dc 0 50%,#dcd0f4 50% 100%)}
+.wheel-name{max-width:34%;font-size:clamp(10px,2.7vw,13px)}
+.game-prompt{animation:game-enter .35s ease both}
+.game-prompt .btn{margin:5px 6px 0 0}
+@media(max-width:680px){.room-heading{align-items:flex-start}.room-heading span{font-size:9px}.love-question h3{font-size:20px}.question-nav .btn{min-width:0;flex:1;padding:13px 10px}.share-actions .btn{flex:1}.truth-wheel{min-height:270px}}
+@media(prefers-reduced-motion:reduce){.love-progress-track i,.love-question .answer{transition:none}}
