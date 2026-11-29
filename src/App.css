@@ -116,3 +116,21 @@
 .premium-offer{padding-top:12px;padding-bottom:70px}.premium-offer h2{font:500 34px 'Playfair Display',serif;margin:12px 0}.premium-offer p{color:#806f80;font-size:13px}.premium-checkout{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}.premium-order{padding:30px;border-radius:22px;background:linear-gradient(145deg,#fff0f5,#fffaf8);border:1px solid #f0dce6}.premium-order>small{font-size:10px;letter-spacing:2px;color:#ad648a;font-weight:800}.premium-order h2{font:500 28px 'Playfair Display',serif}.premium-order strong{display:block;font:600 48px 'Playfair Display',serif;color:#9b3d70;margin:18px 0}.premium-order p,.premium-disclaimer,.upi-note{font-size:12px;line-height:1.8;color:#806f80}.premium-order .btn{display:inline-block;text-decoration:none;margin:12px 0}.premium-order .btn.soft{display:block}.premium-pending{padding:12px;background:#fff6dc;border-radius:12px;color:#785b16;font-size:12px;line-height:1.7}.premium-checkout .form-card label{display:flex;flex-direction:column;gap:8px;margin:18px 0;font-size:12px}.premium-checkout input{padding:13px;border:1px solid #e6d5df;border-radius:10px}@media(max-width:700px){.premium-checkout{grid-template-columns:1fr}}
 
 .premium-checkout .form-card{padding:26px;border:1px solid #f0e1e9;border-radius:22px;background:#fff;box-shadow:0 14px 45px #6f31500d}.premium-checkout .form-card input,.premium-checkout .form-card textarea{width:100%;font:inherit;color:#402640;background:#fff}.premium-checkout .form-card input:disabled,.premium-checkout .form-card textarea:disabled{background:#f8f3f6;color:#806f80}.premium-checkout .form-card .btn{display:inline-block;margin:8px 8px 8px 0;text-decoration:none;text-align:center}.premium-checkout .form-card .btn:disabled{opacity:.6;cursor:not-allowed}.premium-checkout .form-card label{color:#614e60}.premium-disclaimer{margin-top:20px}.wish-preview{max-width:760px;text-align:center;padding:45px 28px;border:1px solid #f0dce6;border-radius:24px;background:linear-gradient(145deg,#fff5f8,#fff)}.wish-preview h2{font:500 clamp(32px,5vw,52px) 'Playfair Display',serif;color:#9b3d70}.wish-preview p{font-size:16px;line-height:1.9;color:#614e60;white-space:pre-wrap}.wish-preview img{display:block;margin:24px auto;max-height:520px;object-fit:contain}.premium-checkout .form-card .error{color:#b4234c;font-size:12px}
+
+/* Original editorial guides for useful, indexable public content */
+.guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:30px}
+.guide-card{display:block;padding:26px;border:1px solid var(--line);border-radius:22px;background:#fff;transition:transform .2s,box-shadow .2s}
+.guide-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.guide-card small,.guide-meta{font-size:10px;letter-spacing:1.4px;font-weight:800;color:#b14d7d;text-transform:uppercase}
+.guide-card h2{font:500 27px/1.2 'Playfair Display',serif;margin:13px 0;color:var(--ink)}
+.guide-card p{font-size:13px;line-height:1.8;color:var(--muted)}
+.guide-card b{font-size:12px;color:#a72e68}
+.guide-article{max-width:820px;margin:0 auto}
+.guide-article h1{font:500 clamp(38px,5vw,58px)/1.1 'Playfair Display',serif;color:var(--ink);margin:16px 0}
+.guide-article .guide-deck{font-size:17px;line-height:1.8;color:var(--muted);margin:18px 0 32px}
+.guide-article h2{font:500 29px/1.25 'Playfair Display',serif;margin:34px 0 12px;color:var(--ink)}
+.guide-article p,.guide-article li{font-size:15px;line-height:1.95;color:#655568}
+.guide-article ul{padding-left:22px}
+.guide-article .guide-callout{padding:20px 24px;border-left:3px solid #e95d91;background:#fff0f5;border-radius:0 16px 16px 0;margin:26px 0;color:#68445c;line-height:1.8}
+.guide-related{margin-top:44px;padding-top:25px;border-top:1px solid var(--line)}
+@media(max-width:700px){.guide-grid{grid-template-columns:1fr}.guide-card{padding:22px}.guide-article p,.guide-article li{font-size:14px}}
