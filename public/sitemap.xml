@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://heycutu-app.vercel.app/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://heycutu-app.vercel.app/about/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://heycutu-app.vercel.app/privacy/</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://heycutu-app.vercel.app/games/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://heycutu-app.vercel.app/birthday-wishes/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://heycutu-app.vercel.app/anniversary-wishes/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://heycutu-app.vercel.app/festival-wishes/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://heycutu-app.vercel.app/gift-ideas/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://heycutu-app.vercel.app/gift-ideas-for-boyfriend/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://heycutu-app.vercel.app/gift-ideas-for-girlfriend/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://heycutu-app.vercel.app/gift-ideas/birthday/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://heycutu-app.vercel.app/guides/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://heycutu-app.vercel.app/guides/better-couple-conversations/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://heycutu-app.vercel.app/guides/budget-date-ideas/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://heycutu-app.vercel.app/guides/thoughtful-gift-guide/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://heycutu-app.vercel.app/guides/healthy-digital-boundaries/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://heycutu-app.vercel.app/guides/repair-after-disagreement/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+</urlset>
