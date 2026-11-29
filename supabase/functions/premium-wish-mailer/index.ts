@@ -20,7 +20,7 @@ Deno.serve(async (req: Request) => {
 
     if (action === "admin-list") {
       const bearer = req.headers.get("Authorization") || "";
-      const accessToken = bearer.replace(/^Bearer\\s+/i, "");
+      const accessToken = bearer.replace(/^Bearer\s+/i, "");
       const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
       if (!anonKey) return json({ error: "Admin service is temporarily unavailable (missing auth configuration)." }, 503);
       const publicClient = createClient(url, anonKey, { auth: { persistSession: false } });
