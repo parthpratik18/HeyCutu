@@ -94,7 +94,7 @@ Deno.serve(async (req: Request) => {
       const from = Deno.env.get("PREMIUM_WISH_FROM");
       const site = Deno.env.get("PREMIUM_WISH_SITE_URL") || "https://heycutu-app.vercel.app";
       if (!apiKey || !from) return json({ ok: true, email_sent: false, email_error: "Email notifications are not configured yet. The wish is approved and its private link is available in admin." });
-      const wishUrl = site.replace(/\\/$/, "") + "/premium-wish/?token=" + encodeURIComponent(order.access_token);
+      const wishUrl = site.replace(/\/$/, "") + "/premium-wish/?token=" + encodeURIComponent(order.access_token);
       const safeName = String(order.customer_name).replace(/[<>]/g, "");
       const emailHtml = `<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;color:#38283a"><h1>Your HeyCutu wish is ready 💗</h1><p>Hi ${safeName},</p><p>Your payment has been manually approved. Your personalised wish page is ready.</p><p><a href="${wishUrl}" style="display:inline-block;background:#e85c91;color:white;padding:14px 22px;border-radius:24px;text-decoration:none">Open your premium wish</a></p><p>If the button does not work, copy this link:</p><p>${wishUrl}</p><p>With love,<br/>Team HeyCutu</p></div>`;
       try {
