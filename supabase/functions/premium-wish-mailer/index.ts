@@ -59,7 +59,8 @@ Deno.serve(async (req: Request) => {
         order_code: order.order_code,
         status: order.status,
         created_at: order.created_at,
-        payment_submitted_at: order.payment_submitted_at,\n        occasion: order.occasion,
+        payment_submitted_at: order.payment_submitted_at,
+        occasion: order.occasion,
         access_token: order.status === "approved" ? order.access_token : null
       } });
     }
