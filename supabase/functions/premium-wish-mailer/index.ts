@@ -18,6 +18,21 @@ Deno.serve(async (req: Request) => {
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const adminClient = createClient(url, serviceKey, { auth: { persistSession: false } });
 
+    if (action === "admin-list") {
+      const bearer = req.headers.get("Authorization") || "";
+      const accessToken = bearer.replace(/^Bearer\s+/i, "");
+      const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+      if (!anonKey) return json({ error: "Admin service is temporarily unavailable (missing auth configuration)." }, 503);
+      const publicClient = createClient(url, anonKey, { auth: { persistSession: false } });
+      const { data: authData, error: authError } = await publicClient.auth.getUser(accessToken);
+      if (authError || authData.user?.app_metadata?.role !== "admin")
+        return json({ error: "Administrator access required. Sign in again to refresh your admin session." }, 403);
+      const { data: orders, error } = await adminClient.from("premium_wish_orders")
+        .select("*").order("created_at", { ascending: false });
+      if (error) throw error;
+      return json({ orders: orders || [] });
+    }
+
     if (action === "submit-reference") {
       if (typeof token !== "string" || typeof utr !== "string" || utr.trim().length < 6 || utr.trim().length > 80)
         return json({ error: "A valid order token and UTR are required." }, 400);
@@ -37,7 +52,7 @@ Deno.serve(async (req: Request) => {
       if (typeof token !== "string" || token.length < 20 || token.length > 100)
         return json({ error: "Invalid tracking link." }, 400);
       const { data: order, error } = await adminClient.from("premium_wish_orders")
-        .select("order_code,status,created_at,payment_submitted_at,access_token")
+        .select("order_code,status,created_at,payment_submitted_at,access_token,occasion")
         .eq("customer_token", token).maybeSingle();
       if (error || !order) return json({ error: "Order not found. Check that you are using the complete tracking link." }, 404);
       return json({ order: {
@@ -45,6 +60,7 @@ Deno.serve(async (req: Request) => {
         status: order.status,
         created_at: order.created_at,
         payment_submitted_at: order.payment_submitted_at,
+        occasion: order.occasion,
         access_token: order.status === "approved" ? order.access_token : null
       } });
     }
@@ -52,7 +68,7 @@ Deno.serve(async (req: Request) => {
     if (action === "fetch") {
       if (typeof token !== "string") return json({ error: "Invalid wish link." }, 400);
       const { data: order, error } = await adminClient.from("premium_wish_orders")
-        .select("recipient_name,sender_name,wish_message,image_path,status")
+        .select("recipient_name,sender_name,wish_message,image_path,status,occasion")
         .eq("access_token", token).eq("status", "approved").maybeSingle();
       if (error || !order) return json({ error: "This wish link is invalid or not approved." }, 404);
       let image_url: string | null = null;
@@ -62,7 +78,7 @@ Deno.serve(async (req: Request) => {
         if (imageError) throw imageError;
         image_url = data.signedUrl;
       }
-      return json({ wish: { recipient_name: order.recipient_name, sender_name: order.sender_name, wish_message: order.wish_message, image_url } });
+      return json({ wish: { recipient_name: order.recipient_name, sender_name: order.sender_name, wish_message: order.wish_message, occasion: order.occasion, image_url } });
     }
 
     if (action === "approved") {
@@ -78,19 +94,24 @@ Deno.serve(async (req: Request) => {
       const apiKey = Deno.env.get("RESEND_API_KEY");
       const from = Deno.env.get("PREMIUM_WISH_FROM");
       const site = Deno.env.get("PREMIUM_WISH_SITE_URL") || "https://heycutu-app.vercel.app";
-      if (!apiKey || !from) return json({ error: "Email is not configured. Add RESEND_API_KEY and PREMIUM_WISH_FROM secrets." }, 503);
+      if (!apiKey || !from) return json({ ok: true, email_sent: false, email_error: "Email notifications are not configured yet. The wish is approved and its private link is available in admin." });
       const wishUrl = site.replace(/\/$/, "") + "/premium-wish/?token=" + encodeURIComponent(order.access_token);
       const safeName = String(order.customer_name).replace(/[<>]/g, "");
       const emailHtml = `<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;color:#38283a"><h1>Your HeyCutu wish is ready 💗</h1><p>Hi ${safeName},</p><p>Your payment has been manually approved. Your personalised wish page is ready.</p><p><a href="${wishUrl}" style="display:inline-block;background:#e85c91;color:white;padding:14px 22px;border-radius:24px;text-decoration:none">Open your premium wish</a></p><p>If the button does not work, copy this link:</p><p>${wishUrl}</p><p>With love,<br/>Team HeyCutu</p></div>`;
-      const response = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: { Authorization: "Bearer " + apiKey, "Content-Type": "application/json" },
-        body: JSON.stringify({ from, to: [order.customer_email], subject: "Your HeyCutu premium wish is ready 💗", html: emailHtml }),
-      });
-      const result = await response.json();
-      if (!response.ok) return json({ error: result.message || "Email provider rejected the message." }, 502);
-      await adminClient.from("premium_wish_orders").update({ email_sent_at: new Date().toISOString() }).eq("id", order.id);
-      return json({ ok: true, email_id: result.id });
+      try {
+        const response = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: { Authorization: "Bearer " + apiKey, "Content-Type": "application/json" },
+          body: JSON.stringify({ from, to: [order.customer_email], subject: "Your HeyCutu premium wish is ready 💗", html: emailHtml }),
+        });
+        const result = await response.json();
+        if (!response.ok) return json({ ok: true, email_sent: false, email_error: result.message || "Email provider rejected the message." });
+        await adminClient.from("premium_wish_orders").update({ email_sent_at: new Date().toISOString() }).eq("id", order.id);
+        return json({ ok: true, email_sent: true, email_id: result.id });
+      } catch (mailError) {
+        console.error("premium-wish-mailer email:", mailError);
+        return json({ ok: true, email_sent: false, email_error: "The wish is approved, but email delivery failed. Copy the private wish link from admin." });
+      }
     }
     return json({ error: "Unsupported action." }, 400);
   } catch (error) {
