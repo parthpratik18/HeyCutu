@@ -59,6 +59,8 @@ export default function CoupleGame({slug}){
  const myMazeCount=status?.game_state?.my_maze_count||0
  const partnerMazeCount=status?.game_state?.partner_maze_count||0
  const bothMazeSubmitted=myMazeCount>=8&&partnerMazeCount>=8
+ const truthDarePending=status?.game_state?.truthdare_pending||null
+ const truthDareIsTarget=truthDarePending?.target_role===role
 
  useEffect(()=>{if(room){localStorage.setItem(storageKey,JSON.stringify(room));const metadata={...room,gameSlug:slug,gameTitle:g.title,updatedAt:Date.now()};localStorage.setItem(activeStorageKey,JSON.stringify(metadata));setActiveRoom(metadata)}else localStorage.removeItem(storageKey)},[room,slug,g.title])
  useEffect(()=>{setStep(0);setAnswers({});setExpected({});setPrompt('');setError('');setWheelAngle(0)},[slug])
@@ -73,7 +75,7 @@ export default function CoupleGame({slug}){
  function copyInvite(){const url=room?.inviteUrl||invite;navigator.clipboard?.writeText(url).then(()=>setToast('Invite link copied — send it to your person.')).catch(()=>setToast('Copy the link from the box below.'))}
  async function shareInstagram(){const url=room?.inviteUrl||invite;try{if(navigator.share)await navigator.share({title:'Come play with me 💗',text:'A little game for just the two of us.',url});else{await navigator.clipboard?.writeText(url);setToast('Link copied — paste it into your chat.')}}catch(e){if(e?.name!=='AbortError')setToast('Copy the link and paste it into your chat.')}}
  function spin(){
-  if(spinning||!turn||!joined)return
+  if(spinning||!turn||!joined||truthDarePending)return
   setSpinning(true);setPrompt('')
   const pool=kind==='Truth'?truths:dares
   const chosen=pool[Math.floor(Math.random()*pool.length)]
@@ -168,16 +170,28 @@ export default function CoupleGame({slug}){
      </div>
      <div className="cg-wheel-heart" aria-hidden="true">{HEART}</div>
     </div>
-    <p className="cg-wheel-caption" aria-live="polite">{spinning?'Spinning…':pickedName?`${pickedName} is up`:(!joined?'Waiting for your person to join':turn?'Your turn — spin when you are ready':'Waiting for your person to spin')}</p>
+    <p className="cg-wheel-caption" aria-live="polite">{spinning?'Spinning…':truthDarePending?truthDareIsTarget?'Your turn — complete your task':`${truthDarePending.target_role==='creator'?creatorName:partnerName} is taking their turn`:pickedName?`${pickedName} is up`:(!joined?'Waiting for your person to join':turn?'Your turn — spin when you are ready':'Waiting for your person to spin')}</p>
 
-    {!joined?null:turn?<>
-      <div className="cg-toggle"><button className={'cg-toggle-btn '+(kind==='Truth'?'on':'')} onClick={()=>setKind('Truth')}>Truth 💬</button><button className={'cg-toggle-btn '+(kind==='Dare'?'on':'')} onClick={()=>setKind('Dare')}>Dare 🎯</button></div>
-      <button className="cg-btn cg-btn-solid cg-btn-wide" disabled={spinning||busy} onClick={spin}>{spinning?'Spinning…':'Spin the wheel'}</button>
-     </>:null}
+    {!joined?null:truthDarePending
+      ?truthDareIsTarget
+       ?<div className="cg-current">
+         <small>{truthDarePending.kind||'Truth or Dare'} · Your task</small>
+         <p>{truthDarePending.prompt}</p>
+         <div className="cg-nav">
+          <button className="cg-btn cg-btn-solid" disabled={busy} onClick={()=>action({type:'truthdare_complete',outcome:'completed'})}>Done — pass the turn 💗</button>
+          <button className="cg-btn cg-btn-ghost" disabled={busy} onClick={()=>action({type:'truthdare_complete',outcome:'skipped'})}>Skip — pass the turn</button>
+         </div>
+        </div>
+       :<div className="cg-waiting"><span className="cg-pulse"/><h3>{truthDarePending.target_role==='creator'?creatorName:partnerName} has the turn</h3><p className="cg-muted">Their task is ready. The next spin starts after they finish or skip it.</p></div>
+      :turn?<>
+       <div className="cg-toggle"><button className={'cg-toggle-btn '+(kind==='Truth'?'on':'')} onClick={()=>setKind('Truth')}>Truth 💬</button><button className={'cg-toggle-btn '+(kind==='Dare'?'on':'')} onClick={()=>setKind('Dare')}>Dare 🎯</button></div>
+       <button className="cg-btn cg-btn-solid cg-btn-wide" disabled={spinning||busy} onClick={spin}>{spinning?'Spinning…':'Spin the wheel'}</button>
+      </>:<div className="cg-waiting"><span className="cg-pulse"/><h3>Their turn</h3><p className="cg-muted">Your person will spin and choose who gets the next task.</p></div>}
 
-    {prompt&&<div className="cg-reveal"><small>{kind}</small><h3>{prompt}</h3><p className="cg-muted">{pickedName}, this one is for you.</p><div className="cg-nav"><button className="cg-btn cg-btn-solid" disabled={busy} onClick={()=>{action({type:'truthdare_turn',prompt:(pickedName||'Your person')+' — '+kind+': '+prompt,target_role:selectedRole});setPrompt('')}}>Send it to {pickedName||'them'}</button><button className="cg-btn cg-btn-ghost" disabled={busy} onClick={()=>{action({type:'truthdare_turn',prompt:'Skipped this turn',target_role:selectedRole});setPrompt('')}}>Skip — always okay</button></div></div>}
-
-    {status?.last_prompt&&!prompt&&<div className="cg-current"><small>On the table</small><p>{status.last_prompt}</p>{turn&&<button className="cg-btn cg-btn-soft" onClick={()=>action({type:'truthdare_turn',prompt:'Task completed 💗',target_role:role==='creator'?'partner':'creator'})}>Done — pass the turn</button>}</div>}
+    {prompt&&!truthDarePending&&<div className="cg-reveal"><small>{kind}</small><h3>{prompt}</h3><p className="cg-muted">{pickedName}, this one is for you.</p><div className="cg-nav">
+      <button className="cg-btn cg-btn-solid" disabled={busy} onClick={()=>action({type:'truthdare_assign',prompt,kind,target_role:selectedRole})}>Assign this task to {pickedName||'them'}</button>
+      <button className="cg-btn cg-btn-ghost" disabled={busy} onClick={()=>setPrompt('')}>Pick another prompt</button>
+     </div></div>}
    </div>}
 
    {slug==='this-or-that'&&<div className="cg-maze">
