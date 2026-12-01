@@ -40,8 +40,8 @@ export default function CoupleGame({slug}){
  const c=copy[slug]||copy['love-match']
  const inviteMode=new URLSearchParams(location.search).has('invite')
  const [name,setName]=useState(''),[invite,setInvite]=useState(new URLSearchParams(location.search).get('invite')||'')
- const [room,setRoom]=useState(()=>{try{return JSON.parse(localStorage.getItem(storageKey)||'null')}catch{return null}})
- const [activeRoom,setActiveRoom]=useState(()=>{try{return JSON.parse(localStorage.getItem(activeStorageKey)||'null')}catch{return null}})
+ const [room,setRoom]=useState(()=>{if(inviteMode)return null;try{return JSON.parse(localStorage.getItem(storageKey)||'null')}catch{return null}})
+ const [activeRoom,setActiveRoom]=useState(()=>{if(inviteMode)return null;try{return JSON.parse(localStorage.getItem(activeStorageKey)||'null')}catch{return null}})
  const [activeStatus,setActiveStatus]=useState(null)
  const [answers,setAnswers]=useState({}),[expected,setExpected]=useState({}),[prompt,setPrompt]=useState('')
  const [kind,setKind]=useState('Truth'),[spinning,setSpinning]=useState(false),[selectedRole,setSelectedRole]=useState(null),[status,setStatus]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false)
