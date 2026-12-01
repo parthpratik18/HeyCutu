@@ -139,6 +139,7 @@ declare
   v_pending jsonb;
   v_assigned_by text;
   v_outcome text;
+  v_kind text;
 begin
   if jsonb_typeof(p_action)<>'object' or length(p_action::text)>12000 then
     raise exception 'Invalid game action';
@@ -192,27 +193,42 @@ begin
     v_state:=jsonb_set(v_state,'{loyalty_expected}','{}'::jsonb,true);
     update public.game_sessions set game_state=v_state,turn_role=v_role,loyalty_result=jsonb_build_object('score',v_score,'total',5) where id=p_session_id;
 
-  elsif v_type='truthdare_assign' then
-    if v_row.game_type<>'how-well' or v_role<>v_row.turn_role then
-      raise exception 'Wait for your turn to spin';
+  elsif v_type in ('truthdare_assign','truthdare_turn') then
+    -- Backward compatibility: older production clients still send truthdare_turn.
+    -- Their legacy completion marker is interpreted as resolving the pending task.
+    if v_type='truthdare_turn' and p_action->>'prompt' in ('Task completed 💗','Skipped this turn') then
+      v_pending:=v_state->'truthdare_pending';
+      if v_pending is null or v_pending='null'::jsonb then raise exception 'There is no active task to finish'; end if;
+      if v_pending->>'target_role' is distinct from v_role then raise exception 'Only the selected player can finish this task'; end if;
+      v_assigned_by:=v_pending->>'assigned_by';
+      if v_assigned_by not in ('creator','partner') then v_assigned_by:=v_other_role; end if;
+      v_state:=v_state-'truthdare_pending';
+      update public.game_sessions
+        set game_state=v_state,last_prompt=null,
+            turn_role=case when v_assigned_by=v_role then v_other_role else v_assigned_by end
+        where id=p_session_id;
+    else
+      if v_row.game_type<>'how-well' or v_role<>v_row.turn_role then
+        raise exception 'Wait for your turn to spin';
+      end if;
+      if coalesce(v_state->'truthdare_pending','null'::jsonb)<>'null'::jsonb then
+        raise exception 'Finish the current task before spinning again';
+      end if;
+      if nullif(trim(p_action->>'prompt'),'') is null then raise exception 'A task prompt is required'; end if;
+      v_kind:=coalesce(p_action->>'kind','Truth');
+      if v_kind not in ('Truth','Dare') then raise exception 'Choose Truth or Dare'; end if;
+      v_target_role:=coalesce(p_action->>'target_role',v_other_role);
+      if v_target_role not in ('creator','partner') then raise exception 'Invalid wheel result'; end if;
+      v_state:=jsonb_set(v_state,'{truthdare_pending}',jsonb_build_object(
+        'assigned_by',v_role,
+        'target_role',v_target_role,
+        'prompt',left(p_action->>'prompt',500),
+        'kind',v_kind
+      ),true);
+      update public.game_sessions
+        set game_state=v_state,last_prompt=left(p_action->>'prompt',500),turn_role=v_target_role
+        where id=p_session_id;
     end if;
-    if coalesce(v_state->'truthdare_pending','null'::jsonb)<>'null'::jsonb then
-      raise exception 'Finish the current task before spinning again';
-    end if;
-    if nullif(trim(p_action->>'prompt'),'') is null then raise exception 'A task prompt is required'; end if;
-    if p_action->>'kind' not in ('Truth','Dare') then raise exception 'Choose Truth or Dare';
-    end if;
-    v_target_role:=p_action->>'target_role';
-    if v_target_role not in ('creator','partner') then raise exception 'Invalid wheel result'; end if;
-    v_state:=jsonb_set(v_state,'{truthdare_pending}',jsonb_build_object(
-      'assigned_by',v_role,
-      'target_role',v_target_role,
-      'prompt',left(p_action->>'prompt',500),
-      'kind',p_action->>'kind'
-    ),true);
-    update public.game_sessions
-      set game_state=v_state,last_prompt=left(p_action->>'prompt',500),turn_role=v_target_role
-      where id=p_session_id;
 
   elsif v_type='truthdare_complete' then
     if v_row.game_type<>'how-well' then raise exception 'This action is only for Truth or Dare'; end if;
