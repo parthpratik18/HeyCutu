@@ -13,7 +13,7 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
   try {
-    const { action, order_id, token, utr } = await req.json();
+    const { action, order_id, token, utr, decision, admin_note } = await req.json();
     const url = Deno.env.get("SUPABASE_URL")!;
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const adminClient = createClient(url, serviceKey, { auth: { persistSession: false } });
@@ -79,6 +79,34 @@ Deno.serve(async (req: Request) => {
         image_url = data.signedUrl;
       }
       return json({ wish: { recipient_name: order.recipient_name, sender_name: order.sender_name, wish_message: order.wish_message, occasion: order.occasion, image_url } });
+    }
+
+    if (action === "review") {
+      const bearer = req.headers.get("Authorization") || "";
+      const accessToken = bearer.replace(/^Bearer\\s+/i, "");
+      const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+      if (!anonKey) return json({ error: "Admin service is temporarily unavailable." }, 503);
+      const publicClient = createClient(url, anonKey, { auth: { persistSession: false } });
+      const { data: authData, error: authError } = await publicClient.auth.getUser(accessToken);
+      if (authError || authData.user?.app_metadata?.role !== "admin")
+        return json({ error: "Administrator access required. Sign in again." }, 403);
+      if (typeof order_id !== "string" || !["approved", "rejected"].includes(decision))
+        return json({ error: "A valid order and review decision are required." }, 400);
+      const { data: existing, error: lookupError } = await adminClient.from("premium_wish_orders")
+        .select("id,status").eq("id", order_id).maybeSingle();
+      if (lookupError) throw lookupError;
+      if (!existing) return json({ error: "Order not found." }, 404);
+      if (existing.status !== "pending_review")
+        return json({ error: "Only payments awaiting review can be approved or rejected." }, 409);
+      const now = new Date().toISOString();
+      const update = decision === "approved"
+        ? { status: "approved", access_token: crypto.randomUUID(), approved_at: now, admin_note: typeof admin_note === "string" ? admin_note.trim().slice(0, 1000) || null : null, updated_at: now }
+        : { status: "rejected", admin_note: typeof admin_note === "string" ? admin_note.trim().slice(0, 1000) || "Payment not approved after review." : "Payment not approved after review.", updated_at: now };
+      const { data: updated, error: updateError } = await adminClient.from("premium_wish_orders")
+        .update(update).eq("id", order_id).eq("status", "pending_review").select("id,status").maybeSingle();
+      if (updateError) throw updateError;
+      if (!updated) return json({ error: "This order has already been reviewed. Refresh the admin page." }, 409);
+      return json({ ok: true, status: updated.status });
     }
 
     if (action === "approved") {
