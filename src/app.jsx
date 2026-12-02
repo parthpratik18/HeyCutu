@@ -124,17 +124,22 @@ function SharedWishPage(){
 function playWishTune(kind){
  try{
   const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return false;
-  const ctx=new AudioCtx();const master=ctx.createGain();master.gain.setValueAtTime(.0001,ctx.currentTime);master.gain.exponentialRampToValueAtTime(.075,ctx.currentTime+.35);master.connect(ctx.destination);
+  const ctx=new AudioCtx(),now=ctx.currentTime,master=ctx.createGain();
+  master.gain.setValueAtTime(.0001,now);master.gain.exponentialRampToValueAtTime(.12,now+.3);master.connect(ctx.destination);
   const birthday=kind==='birthday';
-  // Original, wish-specific instrumental themes: bright birthday fanfare vs. gentle romantic anniversary waltz.
-  const melody=birthday?[659,659,740,659,880,784,659,659,740,659,988,880,784,784,698,587,659,523,587,659,784,659]:[523,659,784,698,659,587,523,587,659,698,784,880,784,698,659,587,523,587,659,784,698,659];
-  const beat=birthday?.34:.42, cycle=melody.length*beat;
-  const chords=birthday?[[261.63,329.63,392],[293.66,369.99,440],[349.23,440,523.25],[392,493.88,587.33]]:[[261.63,329.63,392],[349.23,440,523.25],[293.66,369.99,440],[392,493.88,587.33]];
-  for(let pass=0;pass<3;pass++){
-   melody.forEach((hz,i)=>{const t=ctx.currentTime+.12+pass*cycle+i*beat,o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(hz,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(i%4===0?.09:.055,t+.045);g.gain.exponentialRampToValueAtTime(.0001,t+beat*.88);o.connect(g);g.connect(master);o.start(t);o.stop(t+beat)});
-   chords.forEach((ch,i)=>ch.forEach((hz,j)=>{const t=ctx.currentTime+.1+pass*cycle+i*(cycle/4),o=ctx.createOscillator(),g=ctx.createGain();o.type=j===0?'triangle':'sine';o.frequency.value=hz/2;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(j===0?.018:.009,t+.12);g.gain.exponentialRampToValueAtTime(.0001,t+cycle/4-.04);o.connect(g);g.connect(master);o.start(t);o.stop(t+cycle/4)}));
+  // Recognisable public-domain Happy Birthday melody in F major; anniversary keeps its own romantic theme.
+  const birthdayNotes=[261.63,261.63,293.66,261.63,349.23,329.63,261.63,261.63,293.66,261.63,392,349.23,261.63,261.63,523.25,440,349.23,329.63,293.66,466.16,466.16,440,349.23,392,349.23];
+  const birthdayBeats=[1,1,2,2,2,4,1,1,2,2,2,4,1,1,2,2,2,2,4,1,1,2,2,2,4];
+  const romanticNotes=[523,659,784,698,659,587,523,587,659,698,784,880,784,698,659,587,523,587,659,784,698,659];
+  const notes=birthday?birthdayNotes:romanticNotes,beats=birthday?birthdayBeats:notes.map(()=>1);
+  const beat=birthday?.38:.42,cycle=beats.reduce((a,b)=>a+b,0)*beat;
+  const chords=birthday?[[174.61,220,261.63],[130.81,164.81,196],[174.61,220,261.63],[146.83,174.61,220]]:[[261.63,329.63,392],[349.23,440,523],[293.66,369.99,440],[392,493.88,587.33]];
+  for(let pass=0;pass<(birthday?2:3);pass++){
+   let offset=0;
+   notes.forEach((hz,i)=>{const dur=beats[i]*beat,t=now+.12+pass*cycle+offset,o=ctx.createOscillator(),g=ctx.createGain();o.type=birthday?'triangle':'sine';o.frequency.setValueAtTime(hz,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(birthday?.105:.075,t+.055);g.gain.exponentialRampToValueAtTime(.0001,t+dur*.88);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur);offset+=dur});
+   chords.forEach((ch,i)=>ch.forEach((hz,j)=>{const t=now+.1+pass*cycle+i*(cycle/4),o=ctx.createOscillator(),g=ctx.createGain();o.type=j===0?'triangle':'sine';o.frequency.value=hz/2;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(birthday?.012:(j===0?.018:.009),t+.12);g.gain.exponentialRampToValueAtTime(.0001,t+cycle/4-.04);o.connect(g);g.connect(master);o.start(t);o.stop(t+cycle/4)}));
   }
-  const duration=cycle*3+1.2;master.gain.setTargetAtTime(.0001,ctx.currentTime+duration-.8,.25);setTimeout(()=>ctx.close().catch(()=>{}),duration*1000+1200);return true;
+  const duration=cycle*(birthday?2:3)+1;master.gain.setTargetAtTime(.0001,now+duration-.8,.25);setTimeout(()=>ctx.close().catch(()=>{}),duration*1000+1200);return true;
  }catch(e){console.warn('Celebration music unavailable',e);return false}
 }
 function AnniversaryWishExperience({wish}){
