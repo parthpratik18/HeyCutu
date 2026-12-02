@@ -141,6 +141,56 @@ Deno.serve(async (req: Request) => {
         return json({ ok: true, email_sent: false, email_error: "The wish is approved, but email delivery failed. Copy the private wish link from admin." });
       }
     }
+    if (action === "cleanup-expired") {
+      // The cron job reads the original high-entropy token from Vault. Only its
+      // SHA-256 digest is kept here; the plaintext token is never committed.
+      const expectedDigest = "e64cbad0768f857fe8bc31196c874153101264dc5eab0a551c40bb5cab56ced3";
+      if (typeof token !== "string" || token.length < 20 || token.length > 512)
+        return json({ error: "Unauthorized cleanup request." }, 401);
+      const tokenDigest = new Uint8Array(await crypto.subtle.digest(
+        "SHA-256",
+        new TextEncoder().encode(token)
+      ));
+      const expectedBytes = new Uint8Array(expectedDigest.match(/.{2}/g)!.map((byte) => parseInt(byte, 16)));
+      let diff = tokenDigest.length ^ expectedBytes.length;
+      for (let i = 0; i < Math.min(tokenDigest.length, expectedBytes.length); i++)
+        diff |= tokenDigest[i] ^ expectedBytes[i];
+      if (diff !== 0) return json({ error: "Unauthorized cleanup request." }, 401);
+
+      // Preserve approved wishes and payment submissions awaiting manual review.
+      // Only unpaid/abandoned and rejected requests expire after seven days.
+      const cutoff = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+      const { data: expired, error: listError } = await adminClient
+        .from("premium_wish_orders")
+        .select("id,image_path,status")
+        .in("status", ["awaiting_payment", "rejected"])
+        .lt("created_at", cutoff);
+      if (listError) throw listError;
+      const rows = expired || [];
+      if (rows.length === 0)
+        return json({ ok: true, deleted_orders: 0, deleted_images: 0, cutoff });
+
+      const imagePaths = [...new Set(rows.map((row) => row.image_path).filter(
+        (path): path is string => typeof path === "string" && path.length > 0
+      ))];
+      if (imagePaths.length > 0) {
+        const { error: storageError } = await adminClient.storage
+          .from("premium-wish-uploads").remove(imagePaths);
+        if (storageError) throw storageError;
+      }
+
+      const ids = rows.map((row) => row.id);
+      const { data: deleted, error: deleteError } = await adminClient
+        .from("premium_wish_orders").delete().in("id", ids).select("id");
+      if (deleteError) throw deleteError;
+      return json({
+        ok: true,
+        deleted_orders: deleted?.length || 0,
+        deleted_images: imagePaths.length,
+        cutoff
+      });
+    }
+
     return json({ error: "Unsupported action." }, 400);
   } catch (error) {
     console.error("premium-wish-mailer:", error);
