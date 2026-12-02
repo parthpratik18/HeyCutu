@@ -123,18 +123,20 @@ function SharedWishPage(){
 
 function playWishTune(kind){
  try{
-  const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;
-  const ctx=new AudioCtx();const master=ctx.createGain();master.gain.setValueAtTime(.0001,ctx.currentTime);master.gain.exponentialRampToValueAtTime(.11,ctx.currentTime+.18);master.gain.setTargetAtTime(.0001,ctx.currentTime+7.5,.5);master.connect(ctx.destination);
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return false;
+  const ctx=new AudioCtx();const master=ctx.createGain();master.gain.setValueAtTime(.0001,ctx.currentTime);master.gain.exponentialRampToValueAtTime(.075,ctx.currentTime+.35);master.connect(ctx.destination);
   const birthday=kind==='birthday';
-  const melody=birthday?[659,659,740,659,880,784,659,659,740,659,988,880,659,659,1318,1109,880,784,740]:[523,659,784,698,659,587,523,587,659,698,784,880,784,698,659,587,523];
-  const beat=birthday?.31:.39;
-  melody.forEach((hz,i)=>{const t=ctx.currentTime+.12+i*beat;const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(hz,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(i%4===0?.12:.075,t+.035);g.gain.exponentialRampToValueAtTime(.0001,t+beat*.88);o.connect(g);g.connect(master);o.start(t);o.stop(t+beat)});
-  const chords=birthday?[261.63,329.63,392,349.23,293.66]:[261.63,329.63,392,349.23,293.66,261.63];
-  chords.forEach((hz,i)=>{const t=ctx.currentTime+.1+i*1.25;const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=hz/2;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.025,t+.08);g.gain.exponentialRampToValueAtTime(.0001,t+1.1);o.connect(g);g.connect(master);o.start(t);o.stop(t+1.15)});
-  setTimeout(()=>ctx.close().catch(()=>{}),11000);
- }catch(e){console.warn('Celebration music unavailable',e)}
+  // Original, wish-specific instrumental themes: bright birthday fanfare vs. gentle romantic anniversary waltz.
+  const melody=birthday?[659,659,740,659,880,784,659,659,740,659,988,880,784,784,698,587,659,523,587,659,784,659]:[523,659,784,698,659,587,523,587,659,698,784,880,784,698,659,587,523,587,659,784,698,659];
+  const beat=birthday?.34:.42, cycle=melody.length*beat;
+  const chords=birthday?[[261.63,329.63,392],[293.66,369.99,440],[349.23,440,523.25],[392,493.88,587.33]]:[[261.63,329.63,392],[349.23,440,523.25],[293.66,369.99,440],[392,493.88,587.33]];
+  for(let pass=0;pass<3;pass++){
+   melody.forEach((hz,i)=>{const t=ctx.currentTime+.12+pass*cycle+i*beat,o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(hz,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(i%4===0?.09:.055,t+.045);g.gain.exponentialRampToValueAtTime(.0001,t+beat*.88);o.connect(g);g.connect(master);o.start(t);o.stop(t+beat)});
+   chords.forEach((ch,i)=>ch.forEach((hz,j)=>{const t=ctx.currentTime+.1+pass*cycle+i*(cycle/4),o=ctx.createOscillator(),g=ctx.createGain();o.type=j===0?'triangle':'sine';o.frequency.value=hz/2;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(j===0?.018:.009,t+.12);g.gain.exponentialRampToValueAtTime(.0001,t+cycle/4-.04);o.connect(g);g.connect(master);o.start(t);o.stop(t+cycle/4)}));
+  }
+  const duration=cycle*3+1.2;master.gain.setTargetAtTime(.0001,ctx.currentTime+duration-.8,.25);setTimeout(()=>ctx.close().catch(()=>{}),duration*1000+1200);return true;
+ }catch(e){console.warn('Celebration music unavailable',e);return false}
 }
-
 function AnniversaryWishExperience({wish}){
  const p=wish.payload||{},name=p.recipient_name||'Someone special',sender=p.sender_name||'someone special';
  const years=Number.parseInt(p.number,10),suffix=years%100>=11&&years%100<=13?'th':years%10===1?'st':years%10===2?'nd':years%10===3?'rd':'th';
