@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from './lib/supabase.js'
+import { createWishShareLink } from './lib/wishShare.js'
 
 const FALLBACK = [{slug:'christmas',title:'Christmas Magic',festival_date:'December 25',description:'A snowy little Christmas surprise',is_enabled:true}]
 const ornaments = ['✦','●','✧','●','✦','●','✧','●','✦']
@@ -23,7 +24,7 @@ export function ChristmasExperience(){
  const [message,setMessage]=useState(params.get('message')||'May your days be merry, bright and full of little moments worth remembering.')
  const [started,setStarted]=useState(false),[gift,setGift]=useState(false),[enabled,setEnabled]=useState(true),[loading,setLoading]=useState(true)
  useEffect(()=>{let alive=true;(async()=>{if(supabase){const {data,error}=await supabase.from('festival_pages').select('is_enabled').eq('slug','christmas').maybeSingle();if(alive&&!error&&data)setEnabled(data.is_enabled)}if(alive)setLoading(false)})();return()=>{alive=false}},[])
- function createLink(){const url=new URL(location.href);url.searchParams.set('to',recipient.trim()||'Someone special');if(sender.trim())url.searchParams.set('from',sender.trim());else url.searchParams.delete('from');url.searchParams.set('message',message.trim());navigator.clipboard?.writeText(url.toString()).then(()=>alert('Your Christmas link is copied!')).catch(()=>alert(url.toString()))}
+ async function createLink(){try{const url=await createWishShareLink('festival',{recipient_name:recipient.trim()||'Someone special',sender_name:sender.trim(),message:message.trim(),event_title:'Christmas',event_slug:'christmas'});await navigator.clipboard?.writeText(url);alert('Your Christmas link is copied!\\n'+url)}catch(error){alert(error.message||'Could not create your sharing link.')}}
  if(loading)return <main className="christmas-loading">Preparing a little Christmas magic…</main>
  if(!enabled)return <main className="festival-disabled"><h1>This celebration is taking a little rest.</h1><a href="/festival-wishes/">See available festival wishes</a></main>
  return <main className="christmas-page">
