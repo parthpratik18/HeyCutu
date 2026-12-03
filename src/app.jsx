@@ -183,7 +183,7 @@ function ChristmasWishExperience({wish}){
  <path d="M21 39q19-25 39 0" fill="none" stroke="#fff1b8" strokeWidth="5"/>
  </g>
  <g fill="#ffe28c" filter="url(#warmGlow)"><circle cx="170" cy="196" r="5"/><circle cx="220" cy="211" r="4"/><circle cx="270" cy="219" r="4"/><circle cx="320" cy="222" r="4"/><circle cx="370" cy="224" r="4"/><circle cx="420" cy="224" r="4"/><circle cx="470" cy="222" r="4"/><circle cx="520" cy="213" r="4"/><circle cx="570" cy="195" r="5"/></g>
- </g></svg></div>>
+ </g></svg></div>
  {!started?<button className="christmas-start" onClick={start}>🎅 Bring Santa to me!</button>:<div className="christmas-lyrics">♪ Jingle bells, jingle bells, jingle all the way… ♪</div>}
  {message&&<article className="christmas-note"><div style={{fontSize:32}}>🎄 🎁 ❄</div><h2>Merry Christmas, {name}!</h2><p>{p.message||'Wishing you a Christmas filled with warmth, joy, laughter and beautiful memories. May your days sparkle with happiness! 🎄'}</p><p className="from">With love,<br/>{sender}</p><button className="christmas-share" onClick={share}>Share this Christmas surprise ↗</button></article>}
  </section><p style={{position:'relative',zIndex:2,color:'#e5f5ff',fontSize:12,marginTop:20}}>Made with Christmas magic on HeyCutu ♡</p></main>;
