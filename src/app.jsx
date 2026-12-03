@@ -115,6 +115,7 @@ function PremiumWishPage(){
  ['A NEW CHAPTER','A year full of good things.',answers.future||story]
  ];
  const go=n=>setScene(Math.max(0,Math.min(5,n))),cur=scenes[scene];
+ useEffect(()=>{if(!wish)return;const timer=setTimeout(()=>setScene(current=>(current+1)%scenes.length),3000);return()=>clearTimeout(timer)},[wish,scene,scenes.length]);
  return <main className="premium-film-page">
  {loading?<div className="premium-film-loading">♡<p>Unfolding your little story…</p></div>:error?<div className="premium-film-loading"><h1>This surprise is resting.</h1><p>{error}</p></div>:wish&&<>
  <div className="premium-film-art" key={scene}><div className="premium-film-stars">✦　✧　♡　✦　✧</div><svg viewBox="0 0 800 700" role="img" aria-label="Animated couple in a romantic story"><defs><linearGradient id="filmSky" x1="0" y1="0" x2="0" y2="1"><stop stopColor={scene%2?'#101c48':'#39205e'}/><stop offset=".6" stopColor={scene%2?'#714b91':'#bd6599'}/><stop offset="1" stopColor="#f4a9a5"/></linearGradient><linearGradient id="filmDress"><stop stopColor="#ffd0df"/><stop offset="1" stopColor="#c44d8a"/></linearGradient><linearGradient id="filmSuit"><stop stopColor="#536b9d"/><stop offset="1" stopColor="#202943"/></linearGradient></defs><rect width="800" height="700" fill="url(#filmSky)"/>{Array.from({length:44},(_,i)=><circle key={i} cx={(i*137)%800} cy={(i*71)%390} r={i%4===0?2:1} fill="#fff" opacity=".7" className="film-twinkle"/>)}<circle cx="640" cy="140" r="65" fill="#fff1d5" opacity=".16"/><circle cx="640" cy="140" r="32" fill="#fff1d5"/><path d="M0 470Q200 400 400 460T800 440V700H0Z" fill="#24143d" opacity=".6"/><path d="M0 540Q260 455 520 520T800 500V700H0Z" fill="#100b29" opacity=".7"/>
@@ -125,7 +126,7 @@ function PremiumWishPage(){
  <header className="premium-film-toolbar"><span>HEYCUTU <b>♡</b><small>PREMIUM STORY FILM</small></span><span>{String(scene+1).padStart(2,'0')} / 06</span></header>
  <div className="premium-film-title"><p>{ann?'A LOVE STORY FOR':'A BIRTHDAY STORY FOR'}</p><h1>{ann?'Happy Anniversary':'Happy Birthday'}<em>{name}</em></h1></div>
  <section className="premium-film-caption" key={'caption-'+scene}><small>{cur[0]}</small><h2>{cur[1]}</h2><p>{cur[2]}</p></section>
- <div className="premium-film-controls"><button className="film-ghost" disabled={!scene} onClick={()=>go(scene-1)}>← Back</button>{scene<5?<button className="film-next" onClick={()=>go(scene+1)}>Continue →</button>:<button className="film-next" onClick={()=>navigator.clipboard?.writeText(location.href)}>Share this story ↗</button>}</div>
+ <div className="premium-film-autoplay"><span className="autoplay-pulse"/> AUTO PLAYING <b>3s</b></div>
  <footer className="premium-film-signoff">A little story made with love · From {from}</footer>
  </>}
  </main>
