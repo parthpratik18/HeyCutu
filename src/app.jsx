@@ -97,37 +97,62 @@ function PremiumWishAdmin(){
 function PremiumWishPage(){
  const token=new URLSearchParams(location.search).get('token');
  const [wish,setWish]=useState(null),[error,setError]=useState(''),[loading,setLoading]=useState(true),[scene,setScene]=useState(0);
- useEffect(()=>{if(!token){setError('This wish link is incomplete.');setLoading(false);return}fetch(import.meta.env.VITE_SUPABASE_URL+'/functions/v1/premium-wish-mailer',{method:'POST',headers:{'Content-Type':'application/json','apikey':import.meta.env.VITE_SUPABASE_ANON_KEY},body:JSON.stringify({action:'fetch',token})}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||'Wish not found');setWish(d.wish)}).catch(e=>setError(e.message)).finally(()=>setLoading(false))},[token]);
- const ann=wish?.occasion==='anniversary',name=wish?.recipient_name||'your favourite person',from=wish?.sender_name||'someone special',story=wish?.wish_message||'You make every moment brighter.',answerKeys=ann?['meeting','firstImpression','memory','admire','insideJoke','future']:['personality','memory','admire','insideJoke','proud','future'],answers=wish?.story_answers||Object.fromEntries(answerKeys.map((key,i)=>[key,(story.split(/\n\n/)[i]||'').split('\n').slice(1).join('\\n').trim()]));
+ useEffect(()=>{if(!token){setError('This wish link is incomplete.');setLoading(false);return}let alive=true;fetch(import.meta.env.VITE_SUPABASE_URL+'/functions/v1/premium-wish-mailer',{method:'POST',headers:{'Content-Type':'application/json','apikey':import.meta.env.VITE_SUPABASE_ANON_KEY},body:JSON.stringify({action:'fetch',token})}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||'Wish not found');if(alive)setWish(d.wish)}).catch(e=>{if(alive)setError(e.message)}).finally(()=>{if(alive)setLoading(false)});return()=>{alive=false}},[token]);
+ const ann=wish?.occasion==='anniversary',name=wish?.recipient_name||'your favourite person',from=wish?.sender_name||'someone special',story=wish?.wish_message||'You make every moment brighter.',photo=wish?.image_url;
+ const answerKeys=ann?['meeting','firstImpression','memory','admire','insideJoke','future']:['personality','memory','admire','insideJoke','proud','future'];
+ const answers=wish?.story_answers||Object.fromEntries(answerKeys.map((key,i)=>[key,(story.split(/\n\n/)[i]||'').split('\n').slice(1).join('\n').trim()]));
  const scenes=ann?[
- ['THE BEGINNING','Every story starts somewhere.',answers.meeting||'And somehow, your paths crossed and a beautiful story began.'],
- ['THE FIRST SPARK','That first impression stayed.',answers.firstImpression||'There was something about you that made this feel different.'],
- ['A MEMORY TO KEEP','Some moments never fade.',answers.memory||'The little moments became the memories you will carry with you.'],
- ['WHAT MAKES YOU, YOU','The details are everything.',answers.admire||'It is the little things about you that make this love feel one of a kind.'],
- ['YOUR LITTLE WORLD','A language only you share.',answers.insideJoke||'The laughter, the traditions and the little things only the two of you understand.'],
- ['THE NEXT CHAPTER','Still choosing you, every day.',answers.future||story]
+  ['01 · THE BEGINNING','Every beautiful story starts somewhere.',answers.meeting||'And somehow, your paths crossed and a beautiful story began.'],
+  ['02 · THE FIRST SPARK','Some feelings stay from the very first moment.',answers.firstImpression||'There was something about you that made this feel different.'],
+  ['03 · A MEMORY TO KEEP','The little moments become the biggest memories.',answers.memory||'The little moments became the memories you will carry with you.'],
+  ['04 · WHAT MAKES YOU, YOU','It is the details that make this love one of a kind.',answers.admire||'It is the little things about you that make this love feel one of a kind.'],
+  ['05 · YOUR LITTLE WORLD','A language, a laugh, a world only you share.',answers.insideJoke||'The laughter, the traditions and the little things only the two of you understand.'],
+  ['06 · THE NEXT CHAPTER','Still choosing you, in every tomorrow.',answers.future||story]
  ]:[
- ['THE PERSON YOU ARE','One of a kind, in every way.',answers.personality||'Your personality brings something special into every room you enter.'],
- ['A MEMORY TO KEEP','Some moments stay forever.',answers.memory||'The moments shared with you become the stories worth telling again.'],
- ['WHAT MAKES YOU SPECIAL','The things we admire most.',answers.admire||'Your best qualities make the world a little brighter for the people around you.'],
- ['YOUR LITTLE MAGIC','The jokes only we understand.',answers.insideJoke||'Every friendship and bond has its own language, and yours is full of little moments to smile about.'],
- ['SO PROUD OF YOU','Look how far you have come.',answers.proud||'May you always see the strength and goodness that others see in you.'],
- ['A NEW CHAPTER','A year full of good things.',answers.future||story]
+  ['01 · THE PERSON YOU ARE','One of a kind, in every little way.',answers.personality||'Your personality brings something special into every room you enter.'],
+  ['02 · A MEMORY TO KEEP','Some moments deserve to be framed forever.',answers.memory||'The moments shared with you become the stories worth telling again.'],
+  ['03 · WHAT MAKES YOU SPECIAL','The little things are what make you unforgettable.',answers.admire||'Your best qualities make the world a little brighter for the people around you.'],
+  ['04 · YOUR LITTLE MAGIC','The jokes and tiny things only you understand.',answers.insideJoke||'Every friendship and bond has its own language, and yours is full of little moments to smile about.'],
+  ['05 · SO PROUD OF YOU','Look how far you have come.',answers.proud||'May you always see the strength and goodness that others see in you.'],
+  ['06 · A NEW CHAPTER','A year filled with beautiful things ahead.',answers.future||story]
  ];
- const go=n=>setScene(Math.max(0,Math.min(5,n))),cur=scenes[scene];
- return <main className="premium-film-page">
- {loading?<div className="premium-film-loading">♡<p>Unfolding your little story…</p></div>:error?<div className="premium-film-loading"><h1>This surprise is resting.</h1><p>{error}</p></div>:wish&&<>
- <div className="premium-film-art" key={scene}><div className="premium-film-stars">✦　✧　♡　✦　✧</div><svg viewBox="0 0 800 700" role="img" aria-label="Animated couple in a romantic story"><defs><linearGradient id="filmSky" x1="0" y1="0" x2="0" y2="1"><stop stopColor={scene%2?'#101c48':'#39205e'}/><stop offset=".6" stopColor={scene%2?'#714b91':'#bd6599'}/><stop offset="1" stopColor="#f4a9a5"/></linearGradient><linearGradient id="filmDress"><stop stopColor="#ffd0df"/><stop offset="1" stopColor="#c44d8a"/></linearGradient><linearGradient id="filmSuit"><stop stopColor="#536b9d"/><stop offset="1" stopColor="#202943"/></linearGradient></defs><rect width="800" height="700" fill="url(#filmSky)"/>{Array.from({length:44},(_,i)=><circle key={i} cx={(i*137)%800} cy={(i*71)%390} r={i%4===0?2:1} fill="#fff" opacity=".7" className="film-twinkle"/>)}<circle cx="640" cy="140" r="65" fill="#fff1d5" opacity=".16"/><circle cx="640" cy="140" r="32" fill="#fff1d5"/><path d="M0 470Q200 400 400 460T800 440V700H0Z" fill="#24143d" opacity=".6"/><path d="M0 540Q260 455 520 520T800 500V700H0Z" fill="#100b29" opacity=".7"/>
- <g className="film-person film-a" transform={scene<2?'translate(280 410)':'translate(350 410)'}><ellipse cy="276" rx="55" ry="9" fill="#100b29" opacity=".3"/><path d="M-34 -270Q-53 -320 -12 -340Q31 -340 39 -292L27 -250Z" fill="#422a3d"/><circle cy="-278" r="34" fill="#e9b59c"/><path d="M-35 -282Q-40 -335 4 -340Q40 -335 37 -286Q7 -311 -14 -297Z" fill="#422a3d"/><path d="M-34 -238Q0 -258 34 -238Q70 -182 57 -30L42 0H-48L-60 -30Q-72 -180 -34 -238Z" fill="url(#filmDress)"/><path d="M-29 -224Q-72 -192 -44 -145M28 -222Q72 -185 91 -152" fill="none" stroke="#e9b59c" strokeWidth="17" strokeLinecap="round"/><path d="M-28 -5L-35 32M28 -5L35 32" stroke="#422a3d" strokeWidth="15" strokeLinecap="round"/></g>
- <g className="film-person film-b" transform={scene<2?'translate(520 410)':'translate(450 410)'}><ellipse cy="276" rx="55" ry="9" fill="#100b29" opacity=".3"/><path d="M-34 -292Q-34 -342 5 -340Q43 -334 38 -286L26 -250H-28Z" fill="#2d2938"/><circle cy="-278" r="34" fill="#c98f73"/><path d="M-35 -282Q-40 -335 4 -340Q40 -335 37 -286Q7 -311 -14 -297Z" fill="#2d2938"/><path d="M-32 -238L0 -250L32 -238Q72 -185 60 -25H-60Q-72 -185 -32 -238Z" fill="url(#filmSuit)"/><path d="M0 -238L-15 -190L0 -165L15 -190Z" fill="#fff"/><path d="M-30 -215Q-75 -190 -91 -150M30 -215Q68 -186 43 -145" fill="none" stroke="#c98f73" strokeWidth="17" strokeLinecap="round"/></g>
- <g className="film-heart" transform="translate(400 260)"><path d="M0 28C-64 -18 -55 -70 -20 -68Q0 -68 0 -45Q0 -68 20 -68C55 -70 64 -18 0 28Z" fill="#ff7eae"/></g>{scene===4&&<g className="film-balloons"><circle cx="135" cy="360" r="34" fill="#ff7eae"/><circle cx="665" cy="360" r="34" fill="#f4c56a"/><path d="M135 394v100M665 394v100" stroke="#fff"/></g>}</svg><div className="premium-film-vignette"/></div>
- <div className="premium-film-bars top"/><div className="premium-film-bars bottom"/><div className="premium-film-progress">{scenes.map((_,i)=><button key={i} onClick={()=>go(i)} className={i===scene?'active':i<scene?'done':''} aria-label={'Scene '+(i+1)}><i/></button>)}</div>
- <header className="premium-film-toolbar"><span>HEYCUTU <b>♡</b><small>PREMIUM STORY FILM</small></span><span>{String(scene+1).padStart(2,'0')} / 06</span></header>
- <div className="premium-film-title"><p>{ann?'A LOVE STORY FOR':'A BIRTHDAY STORY FOR'}</p><h1>{ann?'Happy Anniversary':'Happy Birthday'}<em>{name}</em></h1></div>
- <section className="premium-film-caption" key={'caption-'+scene}><small>{cur[0]}</small><h2>{cur[1]}</h2><p>{cur[2]}</p></section>
- <div className="premium-film-controls"><button className="film-ghost" disabled={!scene} onClick={()=>go(scene-1)}>← Back</button>{scene<5?<button className="film-next" onClick={()=>go(scene+1)}>Continue →</button>:<button className="film-next" onClick={()=>navigator.clipboard?.writeText(location.href)}>Share this story ↗</button>}</div>
- <footer className="premium-film-signoff">A little story made with love · From {from}</footer>
- </>}
+ useEffect(()=>{if(!wish||scene>=5)return;const timer=setTimeout(()=>setScene(current=>Math.min(5,current+1)),5200);return()=>clearTimeout(timer)},[wish,scene]);
+ const current=scenes[scene];
+ const share=async()=>{try{if(navigator.share)await navigator.share({title:(ann?'A love story for ':'A birthday story for ')+name,text:'A little memory film made with love on HeyCutu.',url:location.href});else await navigator.clipboard?.writeText(location.href)}catch(e){if(e?.name!=='AbortError')console.error(e)}};
+ return <main className="premium-memory-page">
+  <div className="memory-aurora memory-aurora-one"/><div className="memory-aurora memory-aurora-two"/>
+  <div className="memory-particles" aria-hidden="true">{Array.from({length:22},(_,i)=><i key={i} style={{left:((i*43)%100)+'%',animationDelay:(-(i%8)*1.2)+'s',animationDuration:(8+(i%6)*1.7)+'s'}}>✦</i>)}</div>
+  {loading?<div className="premium-memory-loading"><span>♡</span><p>Unfolding your memories…</p></div>:error?<div className="premium-memory-loading"><h1>This surprise is resting.</h1><p>{error}</p><a href="/">Visit HeyCutu ↗</a></div>:wish&&<>
+   <header className="premium-memory-top"><div className="memory-brand">HEYCUTU <span>♡</span><small>THE PREMIUM MEMORY EDITION</small></div><div className="memory-count">{String(scene+1).padStart(2,'0')} <i>/</i> 06</div></header>
+   <nav className="memory-progress" aria-label="Story progress">{scenes.map((item,i)=><button key={i} type="button" onClick={()=>setScene(i)} className={i===scene?'active':i<scene?'complete':''} aria-label={'Open memory '+(i+1)}><i/></button>)}</nav>
+   <section className="premium-memory-layout">
+    <div className="premium-memory-photo-column">
+     <div className="memory-photo-halo"/>
+     <div className="memory-photo-frame">
+      <span className="memory-frame-corner top-left"/><span className="memory-frame-corner top-right"/><span className="memory-frame-corner bottom-left"/><span className="memory-frame-corner bottom-right"/>
+      {photo?<img src={photo} alt={'A cherished photo of '+name} className="memory-photo" key={photo}/>:<div className="memory-photo-placeholder"><span>♡</span><b>A memory worth keeping</b><small>Your photo will live here</small></div>}
+      <span className="memory-photo-glint"/>
+     </div>
+     <div className="memory-photo-caption"><span>✦</span> A MOMENT, FOREVER YOURS <span>✦</span></div>
+     <div className="memory-photo-subcaption">Some pictures hold a thousand little feelings.</div>
+    </div>
+    <div className="premium-memory-story" key={'story-'+scene}>
+     <div className="memory-story-kicker">{ann?'A LOVE STORY, JUST FOR YOU':'A CELEBRATION, JUST FOR YOU'}</div>
+     <h1>{ann?'Every chapter leads':'A little collection'}<em>{ann?'back to you.':'of reasons to celebrate you.'}</em></h1>
+     <div className="memory-recipient-line">{ann?'For the one I would choose, every time':'For someone who makes life brighter'} <b>♡</b></div>
+     <article className="memory-chapter-card">
+      <div className="memory-chapter-top"><span>{current[0]}</span><i>✧</i></div>
+      <h2>{current[1]}</h2>
+      <p>{current[2]}</p>
+      <div className="memory-chapter-rule"><span>♡</span></div>
+      <div className="memory-chapter-signoff">With love, <strong>{from}</strong></div>
+     </article>
+     <div className="memory-auto-note"><span className="memory-pulse-dot"/> Your memories are unfolding automatically</div>
+     {scene===5&&<div className="memory-final-actions"><button type="button" onClick={()=>setScene(0)}>↻ Replay memories</button><button type="button" onClick={share}>Share this surprise ↗</button></div>}
+    </div>
+   </section>
+   <footer className="premium-memory-footer"><span>MADE WITH LOVE ON HEYCUTU</span><b>♡</b><span>KEEP THIS LITTLE STORY CLOSE</span></footer>
+  </>}
  </main>
 }
 function ValentinesWishBuilder(){
