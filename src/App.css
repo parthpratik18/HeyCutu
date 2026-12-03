@@ -479,3 +479,72 @@
  .film-person{translate:0 42px}
  .film-heart{translate:0 42px}
 }
+
+
+/* FINAL STAGE RECOMPOSITION — edge-to-edge art, clear title and separate story text */
+html:has(.premium-film-page),body:has(.premium-film-page),#root:has(.premium-film-page){width:100%;height:100%;margin:0;overflow:hidden}
+.premium-film-page{
+ position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;
+ min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;
+}
+.premium-film-art{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;overflow:hidden}
+.premium-film-art svg{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;animation:filmKenBurns 20s ease-in-out infinite alternate}
+.film-stage-art{transform-box:view-box;transform-origin:700px 350px}
+.premium-film-vignette{z-index:2;pointer-events:none;background:linear-gradient(180deg,#07041c42 0%,transparent 25%,transparent 58%,#07041c70 100%)}
+.premium-film-title{
+ top:clamp(58px,7.5vh,94px)!important;left:50%!important;right:auto!important;
+ width:min(94vw,1050px)!important;transform:translateX(-50%);
+ padding:0 12px!important;z-index:7!important;
+}
+.premium-film-title p{font-size:clamp(9px,1vw,12px)!important;letter-spacing:.3em!important;margin:0 0 12px!important}
+.premium-film-title h1{
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ gap:0!important;margin:0 auto!important;max-width:100%!important;
+ font-size:clamp(30px,4.2vw,58px)!important;line-height:1.05!important;
+}
+.premium-film-title h1 em{
+ display:block!important;width:100%!important;max-width:100%!important;
+ margin:6px auto 0!important;padding:0 8px!important;
+ font-size:clamp(34px,5.2vw,68px)!important;line-height:1.05!important;
+ overflow-wrap:anywhere!important;
+}
+.premium-film-caption{
+ left:50%!important;right:auto!important;bottom:clamp(76px,9vh,100px)!important;
+ width:min(88vw,850px)!important;max-width:850px!important;
+ padding:clamp(15px,2vw,23px) clamp(20px,3vw,38px)!important;
+ border-radius:25px!important;background:linear-gradient(145deg,#100a2af2,#100923ed)!important;
+ box-shadow:0 18px 70px #03010dbb,inset 0 1px 0 #ffffff2c!important;
+ z-index:8!important;
+}
+.premium-film-caption:before{margin:0 auto 10px!important;width:38px!important}
+.premium-film-caption small{margin:0 0 7px!important;font-size:9px!important}
+.premium-film-caption h2{margin:0 0 7px!important;font-size:clamp(21px,3.1vw,34px)!important;line-height:1.13!important}
+.premium-film-caption p{max-width:700px!important;font-size:clamp(12px,1.35vw,15px)!important;line-height:1.5!important}
+.premium-film-autoplay{bottom:22px!important;z-index:10!important}
+.premium-film-signoff{bottom:7px!important;z-index:9!important;font-size:9px!important;opacity:.78}
+.premium-film-progress{left:3.3vw!important;right:3.3vw!important;top:14px!important;z-index:12!important}
+.premium-film-toolbar{top:36px!important;left:4.4vw!important;right:4.4vw!important;z-index:11!important}
+.premium-film-bars{display:none!important}
+@media(max-width:700px){
+ .premium-film-title{top:clamp(70px,9vh,100px)!important;width:96vw!important}
+ .premium-film-title p{font-size:8px!important;letter-spacing:.22em!important;margin-bottom:9px!important}
+ .premium-film-title h1{font-size:clamp(26px,7vw,38px)!important}
+ .premium-film-title h1 em{font-size:clamp(30px,8vw,46px)!important;line-height:1.08!important}
+ .film-stage-art{transform:translate(300px 175px) scale(.72)!important;transform-origin:700px 350px}
+ .premium-film-caption{width:calc(100vw - 24px)!important;bottom:clamp(82px,11vh,112px)!important;padding:14px 15px 16px!important;border-radius:19px!important}
+ .premium-film-caption:before{margin-bottom:7px!important}
+ .premium-film-caption small{font-size:8px!important;margin-bottom:5px!important}
+ .premium-film-caption h2{font-size:clamp(19px,5.5vw,25px)!important;line-height:1.12!important}
+ .premium-film-caption p{font-size:11px!important;line-height:1.42!important}
+ .premium-film-autoplay{bottom:24px!important;padding:8px 13px!important}
+ .premium-film-signoff{bottom:5px!important;font-size:8px!important}
+ .premium-film-toolbar{top:34px!important;left:16px!important;right:16px!important}
+ .premium-film-progress{left:10px!important;right:10px!important;top:12px!important}
+}
+@media(max-height:650px) and (min-width:701px){
+ .premium-film-title{top:58px!important}
+ .premium-film-caption{bottom:62px!important;padding:12px 24px!important}
+ .premium-film-caption p{line-height:1.35!important}
+ .premium-film-autoplay{bottom:8px!important}
+ .premium-film-signoff{display:none!important}
+}
