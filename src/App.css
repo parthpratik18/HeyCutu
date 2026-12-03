@@ -530,7 +530,7 @@ html:has(.premium-film-page),body:has(.premium-film-page),#root:has(.premium-fil
  .premium-film-title p{font-size:8px!important;letter-spacing:.22em!important;margin-bottom:9px!important}
  .premium-film-title h1{font-size:clamp(26px,7vw,38px)!important}
  .premium-film-title h1 em{font-size:clamp(30px,8vw,46px)!important;line-height:1.08!important}
- .film-stage-art{transform:translate(300px 175px) scale(.72)!important;transform-origin:700px 350px}
+ .film-stage-art{transform:translate(360px, 150px) scale(.72)!important;transform-origin:700px 350px}
  .premium-film-caption{width:calc(100vw - 24px)!important;bottom:clamp(82px,11vh,112px)!important;padding:14px 15px 16px!important;border-radius:19px!important}
  .premium-film-caption:before{margin-bottom:7px!important}
  .premium-film-caption small{font-size:8px!important;margin-bottom:5px!important}
