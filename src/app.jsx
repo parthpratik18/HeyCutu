@@ -152,6 +152,19 @@ function PremiumWishPage(){
      {scene===5&&<div className="memory-final-actions"><button type="button" onClick={()=>{setPhotoPulse(v=>v+1);setScene(0)}}>↻ Replay memories</button><button type="button" onClick={share}>Share this surprise ↗</button></div>}
     </div>
    </section>
+   {scene===5&&<section className="memory-final-wish-screen" role="dialog" aria-modal="true" aria-label="Your final wish">
+    <div className="memory-final-wish-glow"/>
+    <div className="memory-final-wish-sparkles" aria-hidden="true"><i>✦</i><i>♡</i><i>✧</i><i>♡</i><i>✦</i><i>✧</i></div>
+    <div className="memory-final-wish-content">
+     <div className="memory-final-wish-eyebrow">A LITTLE WISH, WITH ALL MY HEART</div>
+     <div className="memory-final-wish-heart">♡</div>
+     <h2>{ann?'Happy Anniversary,':'Happy Birthday,'}<em>{ann?'my love.':name+'!'}</em></h2>
+     <p>{ann?'Here’s to every memory we have made, and every beautiful chapter still waiting for us.':'May your day be filled with the same happiness, warmth and magic you bring into my life.'}</p>
+     <div className="memory-final-wish-signoff">With all my love,<strong>{from}</strong></div>
+     <button type="button" onClick={()=>{setPhotoPulse(v=>v+1);setScene(0)}}>↻ Relive our memories</button>
+     <div className="memory-final-wish-brand">HEYCUTU <span>♡</span></div>
+    </div>
+   </section>}
    <footer className="premium-memory-footer"><span>MADE WITH LOVE ON HEYCUTU</span><b>♡</b><span>KEEP THIS LITTLE STORY CLOSE</span></footer>
   </>}
  </main>
