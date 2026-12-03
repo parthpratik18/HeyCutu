@@ -68,7 +68,7 @@ Deno.serve(async (req: Request) => {
     if (action === "fetch") {
       if (typeof token !== "string") return json({ error: "Invalid wish link." }, 400);
       const { data: order, error } = await adminClient.from("premium_wish_orders")
-        .select("recipient_name,sender_name,wish_message,image_path,status,occasion")
+        .select("recipient_name,sender_name,wish_message,story_answers,image_path,status,occasion")
         .eq("access_token", token).eq("status", "approved").maybeSingle();
       if (error || !order) return json({ error: "This wish link is invalid or not approved." }, 404);
       let image_url: string | null = null;
@@ -78,7 +78,7 @@ Deno.serve(async (req: Request) => {
         if (imageError) throw imageError;
         image_url = data.signedUrl;
       }
-      return json({ wish: { recipient_name: order.recipient_name, sender_name: order.sender_name, wish_message: order.wish_message, occasion: order.occasion, image_url } });
+      return json({ wish: { recipient_name: order.recipient_name, sender_name: order.sender_name, wish_message: order.wish_message, story_answers: order.story_answers || {}, occasion: order.occasion, image_url } });
     }
 
     if (action === "review") {
