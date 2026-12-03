@@ -116,8 +116,9 @@ function PremiumWishPage(){
   ['05 · SO PROUD OF YOU','Look how far you have come.',answers.proud||'May you always see the strength and goodness that others see in you.'],
   ['06 · A NEW CHAPTER','A year filled with beautiful things ahead.',answers.future||story]
  ];
- useEffect(()=>{if(!wish||scene>=5)return;const timer=setTimeout(()=>setScene(current=>Math.min(5,current+1)),5200);return()=>clearTimeout(timer)},[wish,scene]);
+ const [photoPulse,setPhotoPulse]=useState(0);
  const current=scenes[scene];
+ const revealNextMemory=()=>{setPhotoPulse(v=>v+1);setScene(v=>v<5?v+1:0)};
  const share=async()=>{try{if(navigator.share)await navigator.share({title:(ann?'A love story for ':'A birthday story for ')+name,text:'A little memory film made with love on HeyCutu.',url:location.href});else await navigator.clipboard?.writeText(location.href)}catch(e){if(e?.name!=='AbortError')console.error(e)}};
  return <main className="premium-memory-page">
   <div className="memory-aurora memory-aurora-one"/><div className="memory-aurora memory-aurora-two"/>
@@ -128,13 +129,13 @@ function PremiumWishPage(){
    <section className="premium-memory-layout">
     <div className="premium-memory-photo-column">
      <div className="memory-photo-halo"/>
-     <div className="memory-photo-frame">
+     <div className="memory-photo-frame memory-photo-interactive" role="button" tabIndex={0} aria-label={scene===5?'Replay the memories':'Tap the photo to reveal the next memory'} onClick={revealNextMemory} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();revealNextMemory()}}} key={'photo-frame-'+photoPulse}>
       <span className="memory-frame-corner top-left"/><span className="memory-frame-corner top-right"/><span className="memory-frame-corner bottom-left"/><span className="memory-frame-corner bottom-right"/>
-      {photo?<img src={photo} alt={'A cherished photo of '+name} className="memory-photo" key={photo}/>:<div className="memory-photo-placeholder"><span>♡</span><b>A memory worth keeping</b><small>Your photo will live here</small></div>}
-      <span className="memory-photo-glint"/>
+      {photo?<img src={photo} alt={'A cherished photo of '+name} className="memory-photo" key={photo+'-'+photoPulse}/>:<div className="memory-photo-placeholder"><span>♡</span><b>A memory worth keeping</b><small>Your photo will live here</small></div>}
+      <span className="memory-photo-glint"/><span className="memory-photo-magic" aria-hidden="true"><i>✦</i><i>♡</i><i>✧</i><i>✦</i><i>♡</i></span>
      </div>
      <div className="memory-photo-caption"><span>✦</span> A MOMENT, FOREVER YOURS <span>✦</span></div>
-     <div className="memory-photo-subcaption">Some pictures hold a thousand little feelings.</div>
+     <div className="memory-photo-subcaption">Some pictures hold a thousand little feelings.</div><button type="button" className="memory-tap-hint" onClick={revealNextMemory}><span>✧</span> TAP THE PHOTO TO {scene===5?'REPLAY':'REVEAL THE NEXT MEMORY'} <span>✧</span></button>
     </div>
     <div className="premium-memory-story" key={'story-'+scene}>
      <div className="memory-story-kicker">{ann?'A LOVE STORY, JUST FOR YOU':'A CELEBRATION, JUST FOR YOU'}</div>
@@ -147,8 +148,8 @@ function PremiumWishPage(){
       <div className="memory-chapter-rule"><span>♡</span></div>
       <div className="memory-chapter-signoff">With love, <strong>{from}</strong></div>
      </article>
-     <div className="memory-auto-note"><span className="memory-pulse-dot"/> Your memories are unfolding automatically</div>
-     {scene===5&&<div className="memory-final-actions"><button type="button" onClick={()=>setScene(0)}>↻ Replay memories</button><button type="button" onClick={share}>Share this surprise ↗</button></div>}
+     <div className="memory-auto-note"><span className="memory-pulse-dot"/> One tap. One more memory. A story made just for you.</div>
+     {scene===5&&<div className="memory-final-actions"><button type="button" onClick={()=>{setPhotoPulse(v=>v+1);setScene(0)}}>↻ Replay memories</button><button type="button" onClick={share}>Share this surprise ↗</button></div>}
     </div>
    </section>
    <footer className="premium-memory-footer"><span>MADE WITH LOVE ON HEYCUTU</span><b>♡</b><span>KEEP THIS LITTLE STORY CLOSE</span></footer>
