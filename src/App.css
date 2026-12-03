@@ -208,3 +208,14 @@
 @keyframes filmArtIn{from{opacity:.5}to{opacity:1}}@keyframes filmKenBurns{from{transform:scale(1)}to{transform:scale(1.075)}}@keyframes filmCaptionIn{from{opacity:0;translate:0 20px}to{opacity:1;translate:0 0}}@keyframes filmMeetA{from{translate:-50px 0}to{translate:0 0}}@keyframes filmMeetB{from{translate:50px 0}to{translate:0 0}}@keyframes filmBob{50%{translate:0 -5px}}@keyframes filmHeart{50%{scale:1.2;filter:drop-shadow(0 0 14px #ff9ac9)}}@keyframes filmTwinkle{from{opacity:.2}to{opacity:.9}}@keyframes filmBalloon{to{translate:0 -18px}}@keyframes filmShimmer{to{background-position:-220% 0}}
 @media(max-width:600px){.premium-film-title{top:15vh}.premium-film-caption{bottom:calc(5.5vh + 88px + env(safe-area-inset-bottom));padding:17px 16px 18px}.premium-film-controls{gap:10px}.premium-film-controls button{padding:9px 16px}.premium-film-signoff{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.premium-film-page *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Six-question premium story intake */
+.premium-story-questions{display:grid;gap:14px;margin:8px 0 18px}
+.premium-question-intro{padding:17px 18px;border:1px solid #eed9e5;border-radius:14px;background:linear-gradient(135deg,#fff8fb,#f7f0fa)}
+.premium-question-intro b{display:block;font:500 18px 'Playfair Display',serif;color:#57344f;margin-bottom:5px}
+.premium-question-intro small{display:block;font-size:10px;line-height:1.6;color:#8c7185}
+.premium-story-question{display:block;padding:15px 16px;border:1px solid #efe1e9;border-radius:13px;background:#fff}
+.premium-story-question>small{display:block;font-size:10px;line-height:1.6;color:#957f90;margin:5px 0 10px}
+.premium-story-question textarea{width:100%;border:1px solid #eadbe5;border-radius:10px;background:#fffdfd;padding:12px 13px;color:#402640;font:500 12px/1.6 'DM Sans',sans-serif;outline:none;resize:vertical;min-height:78px}
+.premium-story-question textarea:focus{border-color:#d34f88;box-shadow:0 0 0 3px #fbe6ef}
+.premium-question-intro,.premium-story-question{grid-column:1/-1}
